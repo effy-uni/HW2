@@ -161,7 +161,29 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void loadModel(String fileName) throws IOException { // Question 4
-        // TODO: implement
+        BufferedReader vocreader = new BufferedReader(new FileReader(fileName + VOC_FILE_SUFFIX));
+        String FirstLine = vocreader.readLine();
+        String[] tokens = FirstLine.split(" ");
+        int VocabularyLength = Integer.parseInt(tokens[0]);
+        mVocabulary = new String[VocabularyLength];
+        for (int i = 0; i < VocabularyLength; i++) {
+            String line = vocreader.readLine();
+            String[] parts = line.split(",", 2);
+            mVocabulary[i] = parts[1];
+        }
+        vocreader.close();
+        BufferedReader countsreader = new BufferedReader(new FileReader(fileName + COUNTS_FILE_SUFFIX));
+        mBigramCounts = new int[mVocabulary.length][mVocabulary.length];
+        String line;
+        while ((line = countsreader.readLine()) != null) {
+            String[] parts = line.split(":");
+            int count = Integer.parseInt(parts[1]);
+            String[] matrics = parts[0].split(",");
+            int index1 = Integer.parseInt(matrics[0]);
+            int index2 = Integer.parseInt(matrics[1]);
+            mBigramCounts[index1][index2] = count;
+        }
+        countsreader.close();
     }
 
     /*
@@ -171,8 +193,19 @@ public class BigramModel {
      * @post: if sentence is probable, according to the model, $ret = true, else, $ret = false
      */
     public boolean isLegalSentence(String sentence) { // Question 5
-        // TODO: implement
-        return false;
+        if (sentence.equals("")) {
+            return true;
+        }
+        String[] words = sentence.split(" ");
+        if (words.length == 1) {
+            return findIndex(mVocabulary, words[0]) != ELEMENT_NOT_FOUND;
+        }
+        for (int i = 0; i < words.length - 1; i++) {
+            if (getBigramCount(words[i], words[i + 1]) == 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     ///////////////////////////////////////////////////////////////////////////
